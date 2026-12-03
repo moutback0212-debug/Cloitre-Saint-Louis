@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1e3a5f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Feuille Étages" />
+  <title>Feuille d'Étage — Hôtel Cloître Saint-Louis (v3.1 Admin Firebase)</title>
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-muted: #f8fafc;
+      --bg-subtle: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --primary: #1e3a5f;
+      --primary-hover: #152b47;
+      --primary-soft: #e0ecff;
+      --depart-bg: #fce7f3;
+      --depart-bd: #db2777;
+      --depart-tx: #9d174d;
+      --libre-bg: #dbeafe;
+      --libre-bd: #2563eb;
+      --libre-tx: #1e40af;
+      --recouche-bg: #dcfce7;
+      --recouche-bd: #16a34a;
+      --recouche-tx: #166534;
+      --done-bg: #e2e8f0;
+      --done-bd: #64748b;
+      --done-tx: #334155;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --radius: 10px;
+    }
+
+    body.dark-mode {
+      --bg-page: #0b1120;
+      --bg-card: #111827;
+      --bg-muted: #1e293b;
+      --bg-subtle: #334155;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --primary: #38bdf8;
+      --primary-hover: #0284c7;
+      --primary-soft: rgba(56, 189, 248, 0.14);
+      --depart-bg: rgba(219, 39, 119, 0.22);
+      --depart-bd: #f472b6;
+      --depart-tx: #fbcfe8;
+      --libre-bg: rgba(37, 99, 235, 0.24);
+      --libre-bd: #60a5fa;
+      --libre-tx: #dbeafe;
+      --recouche-bg: rgba(22, 163, 74, 0.24);
+      --recouche-bd: #4ade80;
+      --recouche-tx: #dcfce7;
+      --done-bg: rgba(148, 163, 184, 0.22);
+      --done-bd: #94a3b8;
+      --done-tx: #e2e8f0;
+      --danger: #f87171;
+      --danger-bg: rgba(239, 68, 68, 0.18);
+      --ok: #4ade80;
+      --ok-bg: rgba(74, 222, 128, 0.16);
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.4;
+      touch-action: pan-y;
+      overflow-x: hidden;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-ver {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--border);
+    }
+
+    .badge-role {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
+    .badge-role.guest {
+      background: var(--bg-muted);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    input[type="date"],
+    input[type="text"],
+    input[type="password"],
+    input[type="email"],
+    select,
+    textarea {
+      background: var(--bg-muted);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    button {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button:hover {
+      background: var(--bg-muted);
+    }
+
+    button.primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    button.primary:hover {
+      background: var(--primary-hover);
+    }
+
+    button.danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .floor-nav-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px 8px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-muted);
+    }
+
+    .floor-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      touch-action: pan-x pan-y;
+      flex: 1;
+      padding-bottom: 2px;
+      scrollbar-width: thin;
+    }
+
+    .floor-chip {
+      flex: 0 0 auto;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .floor-chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 10px 14px;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    .stat-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 18px;
+      font-weight: 800;
+      display: block;
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .mobile-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 0 14px 10px;
+    }
+
+    .mobile-tab-btn {
+      flex: 1;
+      justify-content: center;
+      padding: 9px 8px;
+      font-size: 13px;
+    }
+
+    .mobile-tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 14px;
+      padding: 0 14px 36px;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    .pane {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .pane-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 900px) {
+      .stats-bar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .main-grid {
+        display: block;
+        padding: 0 10px 36px;
+      }
+      .main-grid .pane {
+        display: none;
+        margin-bottom: 14px;
+      }
+      .main-grid .pane.mobile-active {
+        display: block;
+      }
+    }
+
+    @media (min-width: 901px) {
+      .mobile-tabs {
+        display: none;
+      }
+      .main-grid .pane {
+        display: block !important;
+      }
+    }
+
+    .zone-section {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      margin-bottom: 12px;
+      background: var(--bg-muted);
+      scroll-margin-top: 115px;
+    }
+
+    .zone-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .zone-name {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .rooms-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+      gap: 7px;
+      touch-action: pan-y;
+    }
+
+    .room-tile {
+      position: relative;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 5px;
+      text-align: center;
+      background: var(--bg-card);
+      cursor: pointer;
+      user-select: none;
+      touch-action: pan-y;
+      min-height: 58px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .room-tile.st-depart {
+      background: var(--depart-bg);
+      border-color: var(--depart-bd);
+      color: var(--depart-tx);
+    }
+
+    .room-tile.st-libre {
+      background: var(--libre-bg);
+      border-color: var(--libre-bd);
+      color: var(--libre-tx);
+    }
+
+    .room-tile.st-recouche {
+      background: var(--recouche-bg);
+      border-color: var(--recouche-bd);
+      color: var(--recouche-tx);
+    }
+
+    .room-tile.is-done {
+      opacity: 0.72;
+      box-shadow: inset 0 0 0 2px var(--done-bd);
+    }
+
+    .room-num {
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .room-meta {
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .room-editor {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      background: var(--bg-muted);
+      margin-bottom: 12px;
+    }
+
+    .status-btns {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin: 8px 0;
+    }
+
+    .quick-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0;
+    }
+
+    .tag-btn {
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+
+    .log-list {
+      max-height: 290px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .log-item {
+      border: 1px solid var(--border);
+      background: var(--bg-muted);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 660px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .field-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .field-row label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .status-banner {
+      font-size: 12px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .status-banner.ok {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border-color: var(--ok);
+    }
+
+    .status-banner.err {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand-title">
+        <span>Cloître Saint-Louis — Étages</span>
+        <span class="badge-ver">v3.1 Admin Firebase</span>
+        <span id="roleBadge" class="badge-role guest">Hors ligne / Non connecté</span>
+      </div>
+      <div class="header-controls">
+        <input type="date" id="workDate" aria-label="Date de service" />
+        <button id="btnOpenAuth" class="primary" type="button">👤 Compte &amp; Admin</button>
+        <button id="btnOpenScan" type="button">📷 Scanner feuille</button>
+        <button id="btnToggleTheme" type="button" title="Thème clair / sombre">🌓</button>
+      </div>
+    </div>
+
+    <div class="floor-nav-bar">
+      <div id="floorScroll" class="floor-scroll" aria-label="Navigation rapide des zones"></div>
+      <button id="btnScrollRight" type="button" title="Défiler les zones vers la droite">▶</button>
+    </div>
+  </header>
+
+  <section class="stats-bar" aria-label="Compteurs du jour">
+    <div class="stat-box">
+      <span id="statDepart" class="stat-num">0</span>
+      <span class="stat-lbl">Départs (Rose)</span>
+    </div>
+    <div class="stat-box">
+      <span id="statLibre" class="stat-num">0</span>
+      <span class="stat-lbl">Libres propres (Bleu)</span>
+    </div>
+    <div class="stat-box">
+      <span id="statRecouche" class="stat-num">0</span>
+      <span class="stat-lbl">Recouches (Vert)</span>
+    </div>
+    <div class="stat-box">
+      <span id="statDone" class="stat-num">0</span>
+      <span class="stat-lbl">Faites (✓)</span>
+    </div>
+  </section>
+
+  <div class="mobile-tabs">
+    <button id="tabCouleurs" class="mobile-tab-btn active" type="button">1. Grille Couleurs</button>
+    <button id="tabSaisie" class="mobile-tab-btn" type="button">2. Saisie &amp; Journal</button>
+  </div>
+
+  <main class="main-grid">
+    <section id="paneCouleurs" class="pane mobile-active" aria-label="Grille des zones et chambres">
+      <div class="pane-title">
+        <span>Grille des 9 Zones</span>
+        <span style="font-size:12px;color:var(--text-muted)">Tap : sélectionner • Double-tap : Fait ✓</span>
+      </div>
+      <div id="zonesContainer"></div>
+    </section>
+
+    <section id="paneSaisie" class="pane" aria-label="Saisie chambre, assainissement et journal">
+      <div class="pane-title">
+        <span>Saisie Chambre &amp; Suivi</span>
+        <span id="syncIndicator" style="font-size:12px;color:var(--text-muted)">Stockage local actif</span>
+      </div>
+
+      <div class="room-editor">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong id="selectedRoomLabel">Aucune chambre sélectionnée</strong>
+          <button id="btnToggleDone" type="button">✓ Marquer Fait</button>
+        </div>
+
+        <div class="status-btns">
+          <button type="button" data-status="depart">🩷 Départ (Rose)</button>
+          <button type="button" data-status="libre">💙 Libre propre (Bleu)</button>
+          <button type="button" data-status="recouche">💚 Recouche (Vert)</button>
+          <button type="button" data-status="">⬜ Effacer couleur</button>
+        </div>
+
+        <div class="quick-tags" id="quickTags">
+          <button type="button" class="tag-btn" data-tag="Vitres">+ Vitres</button>
+          <button type="button" class="tag-btn" data-tag="Moquette">+ Moquette</button>
+          <button type="button" class="tag-btn" data-tag="Luminaires">+ Luminaires</button>
+          <button type="button" class="tag-btn" data-tag="Lit bébé">+ Lit bébé</button>
+          <button type="button" class="tag-btn" data-tag="Assainir">+ Assainir</button>
+        </div>
+
+        <div class="field-row">
+          <label for="roomNoteInput">Tâches / remarques chambre</label>
+          <textarea id="roomNoteInput" rows="2" placeholder="Ex. : Vitres balcon, recouche demandée tôt..."></textarea>
+        </div>
+        <button id="btnSaveRoomNote" class="primary" type="button">Enregistrer la chambre</button>
+      </div>
+
+      <div class="room-editor">
+        <strong>Assainissement / Remarque générale</strong>
+        <div class="field-row" style="margin-top:6px;">
+          <textarea id="sanitationInput" rows="2" placeholder="Ex. : Désinfection poignées / ascenseur / zone commune..."></textarea>
+        </div>
+        <button id="btnSaveSanitation" type="button">Enregistrer l'assainissement</button>
+      </div>
+
+      <div class="pane-title" style="margin-top:8px;">
+        <span>Journal d'activité (temps réel)</span>
+        <button id="btnClearLog" class="danger" type="button" style="padding:4px 8px;font-size:11px;">Vider journal (Admin)</button>
+      </div>
+      <div id="activityLog" class="log-list"></div>
+    </section>
+  </main>
+
+  <!-- MODALE COMPTE, ADMIN & FIREBASE -->
+  <div id="modalAuth" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalAuthTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modalAuthTitle" style="margin:0;font-size:16px;">Compte Équipe, Mode Administrateur &amp; Firebase</h3>
+        <button type="button" data-close="modalAuth">✕</button>
+      </div>
+
+      <div id="authBanner" class="status-banner">
+        Connectez-vous avec votre compte équipe pour synchroniser la feuille en direct. Seul l'administrateur dispose des actions sensibles.
+      </div>
+
+      <div id="signedInBox" style="display:none;margin-bottom:14px;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg-muted);">
+        <div>Connecté en tant que : <strong id="currentUserEmail"></strong></div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">UID : <code id="currentUserUid"></code></div>
+        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btnSignOut" type="button" class="danger">Se déconnecter</button>
+          <button id="btnAdminResetDay" type="button" class="danger">🛡️ Réinitialiser toute la journée (Admin)</button>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div>
+          <h4 style="margin:0 0 8px;">Connexion / Création compte collègue</h4>
+          <div class="field-row">
+            <label for="authEmail">Identifiant / E-mail</label>
+            <input type="email" id="authEmail" placeholder="prenom@etages.local" />
+          </div>
+          <div class="field-row">
+            <label for="authPassword">Mot de passe (6 car. min)</label>
+            <input type="password" id="authPassword" placeholder="••••••••" />
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="btnSignIn" class="primary" type="button">Connexion</button>
+            <button id="btnSignUp" type="button">Créer un compte</button>
+          </div>
+        </div>
+
+        <div>
+          <h4 style="margin:0 0 8px;">Configuration Firebase &amp; UID Admin</h4>
+          <div class="field-row">
+            <label for="adminUidInput">Votre UID Administrateur (seul admin)</label>
+            <input type="text" id="adminUidInput" placeholder="Collez votre Firebase Auth UID ici" />
+          </div>
+          <div class="field-row">
+            <label for="firebaseConfigInput">Objet JSON firebaseConfig</label>
+            <textarea id="firebaseConfigInput" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
+          </div>
+          <button id="btnSaveFirebaseCfg" class="primary" type="button">Enregistrer &amp; connecter Firebase</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE SCAN PHOTO FEUILLE -->
+  <div id="modalScan" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalScanTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modalScanTitle" style="margin:0;font-size:16px;">Scanner la feuille papier (Photo + IA)</h3>
+        <button type="button" data-close="modalScan">✕</button>
+      </div>
+
+      <div id="scanBanner" class="status-banner">
+        Prenez la feuille d'étage en photo ou sélectionnez une image. Vous vérifierez l'aperçu avant d'appliquer.
+      </div>
+
+      <div class="field-row">
+        <label for="geminiApiKeyInput">Clé API Gemini (stockée localement sur votre appareil)</label>
+        <input type="password" id="geminiApiKeyInput" placeholder="AIza..." />
+      </div>
+
+      <div class="field-row">
+        <label for="photoFileInput">Photo de la feuille (caméra ou galerie)</label>
+        <input type="file" id="photoFileInput" accept="image/*" capture="environment" />
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <button id="btnAnalyzePhoto" class="primary" type="button">🔍 Analyser la photo</button>
+        <button id="btnApplyScan" class="primary" type="button" disabled>✓ Appliquer à la feuille</button>
+      </div>
+
+      <div id="scanPreviewArea" style="font-size:13px;background:var(--bg-muted);border:1px solid var(--border);border-radius:8px;padding:10px;min-height:80px;">
+        Aucun aperçu généré pour l'instant.
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // 9 ZONES EXACTES (013, 113, 213 et 423 strictement exclus)
+    const ZONES = [
+      { id: "z1", name: "Zone 1 — RDC", rooms: ["001", "002", "003", "004", "005", "006", "007", "008", "009", "010", "011", "012"] },
+      { id: "z2", name: "Zone 2 — 1er A", rooms: ["101", "102", "103", "104", "105", "106", "107", "108", "109", "110", "111", "112"] },
+      { id: "z3", name: "Zone 3 — 1er B", rooms: ["114", "115", "116", "117", "118", "119", "120", "121", "122", "123", "124"] },
+      { id: "z4", name: "Zone 4 — 2e A", rooms: ["201", "202", "203", "204", "205", "206", "207", "208", "209", "210", "211", "212"] },
+      { id: "z5", name: "Zone 5 — 2e B", rooms: ["214", "215", "216", "217", "218", "219", "220", "221", "222", "223", "224"] },
+      { id: "z6", name: "Zone 6 — 3e A", rooms: ["301", "302", "303", "304", "305", "306", "307", "308", "309", "310", "311", "312"] },
+      { id: "z7", name: "Zone 7 — 3e B", rooms: ["314", "315", "316", "317", "318", "319", "320", "321", "322", "323", "324"] },
+      { id: "z8", name: "Zone 8 — 4e A", rooms: ["401", "402", "403", "404", "405", "406", "407", "408", "409", "410", "411", "412"] },
+      { id: "z9", name: "Zone 9 — 4e B", rooms: ["414", "415", "416", "417", "418", "419", "420", "421", "422", "424", "425"] }
+    ];
+
+    const VALID_ROOMS = new Set(ZONES.flatMap(z => z.rooms));
+    const STORAGE_PREFIX = "csl_feuille_v3_1_";
+    const CFG_KEY = STORAGE_PREFIX + "firebase_cfg";
+    const ADMIN_UID_KEY = STORAGE_PREFIX + "admin_uid";
+    const GEMINI_KEY = STORAGE_PREFIX + "gemini_key";
+    const THEME_KEY = STORAGE_PREFIX + "dark_theme";
+
+    const todayStr = new Date().toISOString().slice(0, 10);
+    let currentDate = todayStr;
+    let selectedRoom = ZONES[0].rooms[0];
+    let lastTapRoom = null;
+    let lastTapTime = 0;
+
+    let fbApp = null;
+    let fbAuth = null;
+    let fbDb = null;
+    let currentUser = null;
+    let isAdmin = false;
+    let unsubscribeDoc = null;
+    let pendingScanData = null;
+
+    function createEmptyDayState(dateStr) {
+      return {
+        date: dateStr,
+        rooms: {},
+        sanitation: "",
+        logs: [],
+        updatedAt: Date.now(),
+        updatedBy: "local"
+      };
+    }
+
+    function dayStorageKey(dateStr) {
+      return STORAGE_PREFIX + "day_" + dateStr;
+    }
+
+    function loadLocalDay(dateStr) {
+      try {
+        const raw = localStorage.getItem(dayStorageKey(dateStr));
+        if (!raw) return createEmptyDayState(dateStr);
+        const parsed = JSON.parse(raw);
+        return { ...createEmptyDayState(dateStr), ...parsed, date: dateStr };
+      } catch {
+        return createEmptyDayState(dateStr);
+      }
+    }
+
+    function saveLocalDay(dateStr, state) {
+      localStorage.setItem(dayStorageKey(dateStr), JSON.stringify(state));
+    }
+
+    let dayState = loadLocalDay(currentDate);
+
+    function actorName() {
+      if (currentUser && currentUser.email) return currentUser.email;
+      return "Poste local";
+    }
+
+    function appendLog(message) {
+      const timeStr = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+      dayState.logs = [
+        { id: Date.now() + "_" + Math.random().toString(36).slice(2, 6), time: timeStr, actor: actorName(), text: message },
+        ...(dayState.logs || [])
+      ].slice(0, 120);
+    }
+
+    async function persistState(logText) {
+      if (logText) appendLog(logText);
+      dayState.updatedAt = Date.now();
+      dayState.updatedBy = actorName();
+      saveLocalDay(currentDate, dayState);
+      renderAll();
+
+      if (fbDb && currentUser) {
+        try {
+          await setDoc(doc(fbDb, "feuilles", currentDate), dayState, { merge: true });
+          document.getElementById("syncIndicator").textContent = "Synchro Firestore active (" + actorName() + ")";
+        } catch (err) {
+          document.getElementById("syncIndicator").textContent = "Erreur synchro : " + err.message;
+        }
+      }
+    }
+
+    function updateRoleUI() {
+      const badge = document.getElementById("roleBadge");
+      const clearLogBtn = document.getElementById("btnClearLog");
+      const resetDayBtn = document.getElementById("btnAdminResetDay");
+      if (currentUser && isAdmin) {
+        badge.textContent = "ADMINISTRATEUR";
+        badge.className = "badge-role";
+      } else if (currentUser) {
+        badge.textContent = "Compte Équipe";
+        badge.className = "badge-role guest";
+      } else {
+        badge.textContent = "Hors ligne / Non connecté";
+        badge.className = "badge-role guest";
+      }
+      clearLogBtn.disabled = !(currentUser && isAdmin);
+      resetDayBtn.disabled = !(currentUser && isAdmin);
+    }
+
+    async function checkAdminStatus(user) {
+      const configuredAdminUid = (localStorage.getItem(ADMIN_UID_KEY) || "").trim();
+      if (!user) {
+        isAdmin = false;
+        updateRoleUI();
+        return;
+      }
+      if (configuredAdminUid && user.uid === configuredAdminUid) {
+        isAdmin = true;
+        updateRoleUI();
+        return;
+      }
+      if (fbDb) {
+        try {
+          const adminSnap = await getDoc(doc(fbDb, "admins", user.uid));
+          isAdmin = Boolean(adminSnap.exists() && adminSnap.data().role === "admin");
+        } catch {
+          isAdmin = false;
+        }
+      } else {
+        isAdmin = false;
+      }
+      updateRoleUI();
+    }
+
+    function subscribeFirestoreDay(dateStr) {
+      if (unsubscribeDoc) {
+        unsubscribeDoc();
+        unsubscribeDoc = null;
+      }
+      if (!fbDb || !currentUser) {
+        document.getElementById("syncIndicator").textContent = "Stockage local actif";
+        return;
+      }
+      const ref = doc(fbDb, "feuilles", dateStr);
+      unsubscribeDoc = onSnapshot(ref, (snap) => {
+        if (snap.exists()) {
+          dayState = { ...createEmptyDayState(dateStr), ...snap.data(), date: dateStr };
+          saveLocalDay(dateStr, dayState);
+          renderAll();
+          document.getElementById("syncIndicator").textContent = "Synchronisé en direct";
+        }
+      });
+    }
+
+    function initFirebaseFromStorage() {
+      const rawCfg = localStorage.getItem(CFG_KEY);
+      if (!rawCfg) return;
+      try {
+        const cfg = JSON.parse(rawCfg);
+        if (!cfg.apiKey || !cfg.projectId) return;
+        fbApp = getApps().length ? getApps()[0] : initializeApp(cfg);
+        fbAuth = getAuth(fbApp);
+        fbDb = getFirestore(fbApp);
+
+        onAuthStateChanged(fbAuth, async (user) => {
+          currentUser = user;
+          await checkAdminStatus(user);
+          const signedInBox = document.getElementById("signedInBox");
+          if (user) {
+            signedInBox.style.display = "block";
+            document.getElementById("currentUserEmail").textContent = user.email || "(sans e-mail)";
+            document.getElementById("currentUserUid").textContent = user.uid;
+            subscribeFirestoreDay(currentDate);
+          } else {
+            signedInBox.style.display = "none";
+            subscribeFirestoreDay(currentDate);
+          }
+        });
+      } catch (err) {
+        console.warn("Firebase config invalide :", err);
+      }
+    }
+
+    function renderFloorNav() {
+      const nav = document.getElementById("floorScroll");
+      nav.innerHTML = "";
+      ZONES.forEach((z) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "floor-chip";
+        chip.textContent = z.name;
+        chip.addEventListener("click", () => {
+          document.querySelectorAll(".floor-chip").forEach(c => c.classList.remove("active"));
+          chip.classList.add("active");
+          const target = document.getElementById("zone_" + z.id);
+          if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+        nav.appendChild(chip);
+      });
+    }
+
+    function renderZones() {
+      const container = document.getElementById("zonesContainer");
+      container.innerHTML = "";
+
+      ZONES.forEach((zone) => {
+        const sec = document.createElement("div");
+        sec.className = "zone-section";
+        sec.id = "zone_" + zone.id;
+
+        const head = document.createElement("div");
+        head.className = "zone-header";
+        head.innerHTML = `<span class="zone-name">${zone.name}</span>`;
+        sec.appendChild(head);
+
+        const grid = document.createElement("div");
+        grid.className = "rooms-grid";
+
+        zone.rooms.forEach((roomNum) => {
+          const rData = dayState.rooms[roomNum] || { status: "", done: false, note: "" };
+          const tile = document.createElement("div");
+          tile.className = "room-tile";
+          if (rData.status === "depart") tile.classList.add("st-depart");
+          if (rData.status === "libre") tile.classList.add("st-libre");
+          if (rData.status === "recouche") tile.classList.add("st-recouche");
+          if (rData.done) tile.classList.add("is-done");
+          if (roomNum === selectedRoom) tile.style.outline = "2px solid var(--primary)";
+
+          const statusShort = rData.status === "depart" ? "DÉP" : rData.status === "libre" ? "LIB" : rData.status === "recouche" ? "REC" : "";
+          const doneMark = rData.done ? "✓" : "";
+          const noteMark = rData.note ? "📝" : "";
+
+          tile.innerHTML = `
+            <span class="room-num">${roomNum}</span>
+            <span class="room-meta">${[statusShort, doneMark, noteMark].filter(Boolean).join(" ")}</span>
+          `;
+
+          tile.addEventListener("click", () => {
+            const now = Date.now();
+            if (lastTapRoom === roomNum && now - lastTapTime < 350) {
+              toggleRoomDone(roomNum);
+              lastTapRoom = null;
+              lastTapTime = 0;
+              return;
+            }
+            lastTapRoom = roomNum;
+            lastTapTime = now;
+            selectedRoom = roomNum;
+            renderEditor();
+            renderZones();
+          });
+
+          grid.appendChild(tile);
+        });
+
+        sec.appendChild(grid);
+        container.appendChild(sec);
+      });
+    }
+
+    function renderStats() {
+      let depart = 0, libre = 0, recouche = 0, done = 0;
+      VALID_ROOMS.forEach((num) => {
+        const r = dayState.rooms[num];
+        if (!r) return;
+        if (r.status === "depart") depart++;
+        if (r.status === "libre") libre++;
+        if (r.status === "recouche") recouche++;
+        if (r.done) done++;
+      });
+      document.getElementById("statDepart").textContent = depart;
+      document.getElementById("statLibre").textContent = libre;
+      document.getElementById("statRecouche").textContent = recouche;
+      document.getElementById("statDone").textContent = done;
+    }
+
+    function renderEditor() {
+      const r = dayState.rooms[selectedRoom] || { status: "", done: false, note: "" };
+      document.getElementById("selectedRoomLabel").textContent = "Chambre " + selectedRoom;
+      document.getElementById("roomNoteInput").value = r.note || "";
+      document.getElementById("sanitationInput").value = dayState.sanitation || "";
+      const btnDone = document.getElementById("btnToggleDone");
+      btnDone.textContent = r.done ? "✓ Fait (cliquer pour annuler)" : "✓ Marquer Fait";
+    }
+
+    function renderLogs() {
+      const list = document.getElementById("activityLog");
+      const logs = dayState.logs || [];
+      if (!logs.length) {
+        list.innerHTML = `<div style="font-size:12px;color:var(--text-muted);">Aucune activité enregistrée pour cette date.</div>`;
+        return;
+      }
+      list.innerHTML = logs.map(item => `
+        <div class="log-item">
+          <div>
+            <strong>[${item.time}]</strong> ${item.text}
+            <div style="font-size:11px;color:var(--text-muted);">Par ${item.actor}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderAll() {
+      renderStats();
+      renderZones();
+      renderEditor();
+      renderLogs();
+      updateRoleUI();
+    }
+
+    async function toggleRoomDone(roomNum) {
+      const current = dayState.rooms[roomNum] || { status: "", done: false, note: "" };
+      const nextDone = !current.done;
+      dayState.rooms[roomNum] = { ...current, done: nextDone };
+      await persistState(`Chambre ${roomNum} : ${nextDone ? "marquée Fait ✓" : "Fait retiré"}`);
+    }
+
+    document.querySelectorAll("[data-status]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const st = btn.getAttribute("data-status");
+        const current = dayState.rooms[selectedRoom] || { status: "", done: false, note: "" };
+        dayState.rooms[selectedRoom] = { ...current, status: st };
+        const label = st === "depart" ? "Départ (Rose)" : st === "libre" ? "Libre propre (Bleu)" : st === "recouche" ? "Recouche (Vert)" : "couleur effacée";
+        await persistState(`Chambre ${selectedRoom} : ${label}`);
+      });
+    });
+
+    document.querySelectorAll("[data-tag]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const tag = btn.getAttribute("data-tag");
+        const input = document.getElementById("roomNoteInput");
+        const parts = input.value.split(",").map(s => s.trim()).filter(Boolean);
+        if (!parts.includes(tag)) parts.push(tag);
+        input.value = parts.join(", ");
+      });
+    });
+
+    document.getElementById("btnToggleDone").addEventListener("click", () => toggleRoomDone(selectedRoom));
+
+    document.getElementById("btnSaveRoomNote").addEventListener("click", async () => {
+      const note = document.getElementById("roomNoteInput").value.trim();
+      const current = dayState.rooms[selectedRoom] || { status: "", done: false, note: "" };
+      dayState.rooms[selectedRoom] = { ...current, note };
+      await persistState(`Chambre ${selectedRoom} : note mise à jour`);
+    });
+
+    document.getElementById("btnSaveSanitation").addEventListener("click", async () => {
+      dayState.sanitation = document.getElementById("sanitationInput").value.trim();
+      await persistState("Assainissement / remarque générale mis à jour");
+    });
+
+    document.getElementById("btnClearLog").addEventListener("click", async () => {
+      if (!(currentUser && isAdmin)) return;
+      dayState.logs = [];
+      await persistState("Journal vidé par l'administrateur");
+    });
+
+    document.getElementById("btnAdminResetDay").addEventListener("click", async () => {
+      if (!(currentUser && isAdmin)) return;
+      dayState = createEmptyDayState(currentDate);
+      appendLog("Journée réinitialisée par l'administrateur");
+      await persistState();
+    });
+
+    // Onglets mobiles isolés
+    const tabCouleurs = document.getElementById("tabCouleurs");
+    const tabSaisie = document.getElementById("tabSaisie");
+    const paneCouleurs = document.getElementById("paneCouleurs");
+    const paneSaisie = document.getElementById("paneSaisie");
+
+    tabCouleurs.addEventListener("click", () => {
+      tabCouleurs.classList.add("active");
+      tabSaisie.classList.remove("active");
+      paneCouleurs.classList.add("mobile-active");
+      paneSaisie.classList.remove("mobile-active");
+    });
+
+    tabSaisie.addEventListener("click", () => {
+      tabSaisie.classList.add("active");
+      tabCouleurs.classList.remove("active");
+      paneSaisie.classList.add("mobile-active");
+      paneCouleurs.classList.remove("mobile-active");
+    });
+
+    document.getElementById("btnScrollRight").addEventListener("click", () => {
+      document.getElementById("floorScroll").scrollBy({ left: 180, behavior: "smooth" });
+    });
+
+    const dateInput = document.getElementById("workDate");
+    dateInput.value = currentDate;
+    dateInput.addEventListener("change", () => {
+      currentDate = dateInput.value || todayStr;
+      dayState = loadLocalDay(currentDate);
+      subscribeFirestoreDay(currentDate);
+      renderAll();
+    });
+
+    // Thème
+    function applyTheme(isDark) {
+      document.body.classList.toggle("dark-mode", isDark);
+      localStorage.setItem(THEME_KEY, isDark ? "1" : "0");
+    }
+    applyTheme(localStorage.getItem(THEME_KEY) === "1");
+    document.getElementById("btnToggleTheme").addEventListener("click", () => {
+      applyTheme(!document.body.classList.contains("dark-mode"));
+    });
+
+    // Modales
+    document.getElementById("btnOpenAuth").addEventListener("click", () => {
+      document.getElementById("adminUidInput").value = localStorage.getItem(ADMIN_UID_KEY) || "";
+      document.getElementById("firebaseConfigInput").value = localStorage.getItem(CFG_KEY) || "";
+      document.getElementById("modalAuth").classList.add("open");
+    });
+
+    document.getElementById("btnOpenScan").addEventListener("click", () => {
+      document.getElementById("geminiApiKeyInput").value = localStorage.getItem(GEMINI_KEY) || "";
+      document.getElementById("modalScan").classList.add("open");
+    });
+
+    document.querySelectorAll("[data-close]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById(btn.getAttribute("data-close")).classList.remove("open");
+      });
+    });
+
+    // Auth & Firebase config
+    document.getElementById("btnSaveFirebaseCfg").addEventListener("click", () => {
+      const rawCfg = document.getElementById("firebaseConfigInput").value.trim();
+      const adminUid = document.getElementById("adminUidInput").value.trim();
+      const banner = document.getElementById("authBanner");
+      try {
+        const parsed = JSON.parse(rawCfg);
+        localStorage.setItem(CFG_KEY, JSON.stringify(parsed));
+        localStorage.setItem(ADMIN_UID_KEY, adminUid);
+        initFirebaseFromStorage();
+        banner.className = "status-banner ok";
+        banner.textContent = "Configuration Firebase et UID administrateur enregistrés.";
+      } catch {
+        banner.className = "status-banner err";
+        banner.textContent = "JSON firebaseConfig invalide. Vérifiez les guillemets et virgules.";
+      }
+    });
+
+    document.getElementById("btnSignIn").addEventListener("click", async () => {
+      const banner = document.getElementById("authBanner");
+      if (!fbAuth) {
+        banner.className = "status-banner err";
+        banner.textContent = "Enregistrez d'abord votre configuration Firebase à droite.";
+        return;
+      }
+      const email = document.getElementById("authEmail").value.trim();
+      const pass = document.getElementById("authPassword").value;
+      try {
+        await signInWithEmailAndPassword(fbAuth, email, pass);
+        banner.className = "status-banner ok";
+        banner.textContent = "Connexion réussie.";
+      } catch (err) {
+        banner.className = "status-banner err";
+        banner.textContent = "Connexion impossible : " + err.message;
+      }
+    });
+
+    document.getElementById("btnSignUp").addEventListener("click", async () => {
+      const banner = document.getElementById("authBanner");
+      if (!fbAuth) {
+        banner.className = "status-banner err";
+        banner.textContent = "Enregistrez d'abord votre configuration Firebase à droite.";
+        return;
+      }
+      const email = document.getElementById("authEmail").value.trim();
+      const pass = document.getElementById("authPassword").value;
+      try {
+        await createUserWithEmailAndPassword(fbAuth, email, pass);
+        banner.className = "status-banner ok";
+        banner.textContent = "Compte créé et connecté.";
+      } catch (err) {
+        banner.className = "status-banner err";
+        banner.textContent = "Création impossible : " + err.message;
+      }
+    });
+
+    document.getElementById("btnSignOut").addEventListener("click", async () => {
+      if (fbAuth) await signOut(fbAuth);
+    });
+
+    // Scan photo OCR IA + aperçu avant validation
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const res = String(reader.result || "");
+          resolve(res.split(",")[1] || "");
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("btnAnalyzePhoto").addEventListener("click", async () => {
+      const apiKey = document.getElementById("geminiApiKeyInput").value.trim();
+      const fileInput = document.getElementById("photoFileInput");
+      const banner = document.getElementById("scanBanner");
+      const previewArea = document.getElementById("scanPreviewArea");
+
+      if (apiKey) localStorage.setItem(GEMINI_KEY, apiKey);
+      if (!apiKey) {
+        banner.className = "status-banner err";
+        banner.textContent = "Renseignez votre clé API Gemini pour analyser la photo.";
+        return;
+      }
+      if (!fileInput.files || !fileInput.files[0]) {
+        banner.className = "status-banner err";
+        banner.textContent = "Sélectionnez ou prenez une photo de la feuille.";
+        return;
+      }
+
+      banner.className = "status-banner";
+      banner.textContent = "Analyse de la photo en cours...";
+
+      try {
+        const file = fileInput.files[0];
+        const base64Data = await fileToBase64(file);
+        const prompt = `Analyse cette feuille d'étages d'hôtel. Extrais uniquement les chambres existantes dans cette liste exacte : ${Array.from(VALID_ROOMS).join(", ")}.
+Retourne UNIQUEMENT un JSON strict de la forme :
+{"rooms":{"101":{"status":"depart|libre|recouche|","done":false,"note":"..."}},"sanitation":"..."}
+Ne mets aucun texte hors JSON.`;
+
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { inline_data: { mime_type: file.type || "image/jpeg", data: base64Data } },
+                { text: prompt }
+              ]
+            }]
+          })
+        });
+
+        const data = await resp.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) throw new Error("Réponse IA non structurée");
+
+        const parsed = JSON.parse(jsonMatch[0]);
+        const cleanRooms = {};
+        if (parsed.rooms && typeof parsed.rooms === "object") {
+          Object.entries(parsed.rooms).forEach(([num, info]) => {
+            if (VALID_ROOMS.has(String(num))) {
+              const st = ["depart", "libre", "recouche"].includes(info?.status) ? info.status : "";
+              cleanRooms[String(num)] = {
+                status: st,
+                done: Boolean(info?.done),
+                note: typeof info?.note === "string" ? info.note.trim() : ""
+              };
+            }
+          });
+        }
+
+        pendingScanData = {
+          rooms: cleanRooms,
+          sanitation: typeof parsed.sanitation === "string" ? parsed.sanitation.trim() : ""
+        };
+
+        const count = Object.keys(cleanRooms).length;
+        previewArea.innerHTML = `
+          <div><strong>Chambres reconnues :</strong> ${count}</div>
+          <div><strong>Assainissement :</strong> ${pendingScanData.sanitation || "—"}</div>
+          <pre style="white-space:pre-wrap;font-size:11px;margin-top:6px;">${JSON.stringify(cleanRooms, null, 2)}</pre>
+        `;
+        document.getElementById("btnApplyScan").disabled = false;
+        banner.className = "status-banner ok";
+        banner.textContent = "Aperçu prêt. Cliquez sur « Appliquer à la feuille » pour valider.";
+      } catch (err) {
+        banner.className = "status-banner err";
+        banner.textContent = "Échec de l'analyse : " + err.message;
+      }
+    });
+
+    document.getElementById("btnApplyScan").addEventListener("click", async () => {
+      if (!pendingScanData) return;
+      Object.entries(pendingScanData.rooms).forEach(([num, info]) => {
+        const prev = dayState.rooms[num] || { status: "", done: false, note: "" };
+        dayState.rooms[num] = {
+          status: info.status || prev.status,
+          done: info.done || prev.done,
+          note: info.note ? (prev.note ? prev.note + " | " + info.note : info.note) : prev.note
+        };
+      });
+      if (pendingScanData.sanitation) {
+        dayState.sanitation = dayState.sanitation
+          ? dayState.sanitation + " | " + pendingScanData.sanitation
+          : pendingScanData.sanitation;
+      }
+      pendingScanData = null;
+      document.getElementById("btnApplyScan").disabled = true;
+      document.getElementById("modalScan").classList.remove("open");
+      await persistState("Données appliquées depuis le scan photo");
+    });
+
+    renderFloorNav();
+    initFirebaseFromStorage();
+    renderAll();
+  </script>
+</body>
+</html>
